@@ -2,172 +2,294 @@ package com.heartbroken.virtualdj.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.heartbroken.virtualdj.ui.theme.*
 
+enum class DockTab { FX, SAMPLER, VIDEO, SCRATCH }
+
 @Composable
 fun DJStudioScreen() {
+    var activeDockTab by remember { mutableStateOf(DockTab.FX) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(BlackBackground)
     ) {
-        // TOP SECTION: Master Waveform Area
+        // 1. GLOBAL TOP BAR
+        TopGlobalBar()
+
+        // 2. MASTER WAVEFORM AREA
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.25f) // Takes 25% of screen height
+                .weight(0.15f)
                 .background(DarkSurface)
-                .border(1.dp, DarkGold),
+                .border(1.dp, DarkGold)
+                .padding(4.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text("MASTER WAVEFORM AREA", color = LightGray, fontSize = 14.sp)
+            Text("MASTER WAVEFORM & BPM SYNC", color = LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
 
-        // BOTTOM SECTION: Decks and Mixer
+        // 3. MAIN DECKS AND MIXER
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.75f) // Takes 75% of screen height
+                .weight(0.55f)
         ) {
-            // DECK A (Left)
-            DeckLayout(
+            DeckPanel(
                 modifier = Modifier.weight(1f),
                 deckName = "DECK A",
                 accentColor = Color(0xFF00BFFF) // Deep Sky Blue
             )
-
-            // MIXER (Center)
-            MixerLayout(
-                modifier = Modifier.weight(0.7f) // Slightly narrower than decks
-            )
-
-            // DECK B (Right)
-            DeckLayout(
+            MixerPanel(modifier = Modifier.weight(0.7f))
+            DeckPanel(
                 modifier = Modifier.weight(1f),
                 deckName = "DECK B",
                 accentColor = Color(0xFFFF4500) // Orange Red
             )
         }
+
+        // 4. BOTTOM EXPANDABLE DOCK
+        BottomDock(
+            modifier = Modifier.weight(0.3f),
+            activeTab = activeDockTab,
+            onTabSelected = { activeDockTab = it }
+        )
     }
 }
 
 @Composable
-fun DeckLayout(
-    modifier: Modifier = Modifier,
-    deckName: String,
-    accentColor: Color
-) {
+fun TopGlobalBar() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .background(DarkSurface)
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("HEARTBROKEN VIRTUAL DJ", color = Gold, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = 1.sp)
+        
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Recording indicator
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.size(8.dp).background(RedAlert, CircleShape))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("REC", color = LightGray, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+            // Settings Icon
+            Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = "Settings",
+                tint = LightGray,
+                modifier = Modifier.size(20.dp).clickable { /* Open Settings Dialog */ }
+            )
+        }
+    }
+}
+
+@Composable
+fun DeckPanel(modifier: Modifier = Modifier, deckName: String, accentColor: Color) {
     Column(
         modifier = modifier
             .fillMaxHeight()
             .background(BlackBackground)
             .border(1.dp, DarkSurface)
-            .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Track Info Header
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .background(accentColor.copy(alpha = 0.2f))
-                .border(1.dp, accentColor)
-                .padding(8.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            Column {
-                Text(deckName, color = accentColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Text("Track Title", color = LightGray, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("Artist Name", color = LightGray, fontSize = 10.sp)
-            }
+        // Track Info
+        Column(modifier = Modifier.fillMaxWidth().background(accentColor.copy(alpha = 0.2f)).padding(4.dp)) {
+            Text(deckName, color = accentColor, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+            Text("Track Title", color = LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Artist", color = LightGray, fontSize = 10.sp)
         }
 
-        // Waveform (Individual Deck)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.2f)
-                .background(DarkSurface),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("${deckName} WAVEFORM", color = accentColor, fontSize = 12.sp)
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Deck Waveform
+        Box(modifier = Modifier.fillMaxWidth().height(30.dp).background(DarkSurface), contentAlignment = Alignment.Center) {
+            Text("WAVEFORM", color = accentColor, fontSize = 10.sp)
         }
 
-        // Jog Wheel Area (Placeholder for now)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.5f),
-            contentAlignment = Alignment.Center
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Jog Wheel & Pitch Slider
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            // Pitch Slider (Left side)
             Box(
                 modifier = Modifier
-                    .size(150.dp)
-                    .background(DarkSurface, shape = androidx.compose.foundation.shape.CircleShape)
-                    .border(3.dp, DarkGold, shape = androidx.compose.foundation.shape.CircleShape),
+                    .width(20.dp)
+                    .height(100.dp)
+                    .background(DarkSurface, RoundedCornerShape(4.dp))
+                    .border(1.dp, LightGray, RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text("JOG WHEEL", color = Gold, fontWeight = FontWeight.Bold)
+                Box(modifier = Modifier.width(10.dp).height(15.dp).background(accentColor))
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Jog Wheel
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .background(DarkSurface, CircleShape)
+                    .border(2.dp, accentColor, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                // Inner branded circle
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .background(BlackBackground, CircleShape)
+                        .border(1.dp, Gold, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("HB\nVDJ", color = Gold, fontSize = 12.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                }
             }
         }
 
-        // Controls (Play, Cue, Sync)
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Transport Controls
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.3f),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("CUE", color = LightGray, fontWeight = FontWeight.Bold)
-            Text("PLAY", color = accentColor, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text("SYNC", color = LightGray, fontWeight = FontWeight.Bold)
+            Text("CUE", color = LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Box(modifier = Modifier.size(40.dp).background(accentColor, CircleShape), contentAlignment = Alignment.Center) {
+                Text("▶", color = BlackBackground, fontSize = 18.sp)
+            }
+            Text("SYNC", color = LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
-fun MixerLayout(modifier: Modifier = Modifier) {
+fun MixerPanel(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxHeight()
             .background(DarkSurface)
             .border(1.dp, DarkGold)
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+            .padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("MIXER", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text("MIXER", color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
         
-        // EQ and Volume Placeholders
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // EQ Knobs (Placeholders)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("HI", color = LightGray, fontSize = 8.sp)
+                Box(modifier = Modifier.size(20.dp).background(BlackBackground, CircleShape).border(1.dp, Gold, CircleShape))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("MID", color = LightGray, fontSize = 8.sp)
+                Box(modifier = Modifier.size(20.dp).background(BlackBackground, CircleShape).border(1.dp, Gold, CircleShape))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("LOW", color = LightGray, fontSize = 8.sp)
+                Box(modifier = Modifier.size(20.dp).background(BlackBackground, CircleShape).border(1.dp, Gold, CircleShape))
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Volume Faders & Meters
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            // Deck A Vol
+            Box(modifier = Modifier.width(15.dp).height(80.dp).background(BlackBackground, RoundedCornerShape(4.dp)).border(1.dp, Color(0xFF00BFFF), RoundedCornerShape(4.dp)), contentAlignment = Alignment.TopCenter) {
+                Box(modifier = Modifier.padding(top = 20.dp).width(10.dp).height(15.dp).background(Color(0xFF00BFFF)))
+            }
+            // Master Meter
+            Box(modifier = Modifier.width(10.dp).height(80.dp).background(BlackBackground).border(1.dp, Gold)) {
+                // Fake level
+                Box(modifier = Modifier.fillMaxHeight(0.6f).fillMaxWidth().background(Gold).align(Alignment.BottomCenter))
+            }
+            // Deck B Vol
+            Box(modifier = Modifier.width(15.dp).height(80.dp).background(BlackBackground, RoundedCornerShape(4.dp)).border(1.dp, Color(0xFFFF4500), RoundedCornerShape(4.dp)), contentAlignment = Alignment.TopCenter) {
+                Box(modifier = Modifier.padding(top = 20.dp).width(10.dp).height(15.dp).background(Color(0xFFFF4500)))
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Crossfader
+        Box(modifier = Modifier.fillMaxWidth().height(30.dp).background(BlackBackground, RoundedCornerShape(4.dp)).border(1.dp, Gold, RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.width(20.dp).height(25.dp).background(Gold, RoundedCornerShape(2.dp)))
+        }
+    }
+}
+
+@Composable
+fun BottomDock(modifier: Modifier = Modifier, activeTab: DockTab, onTabSelected: (DockTab) -> Unit) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(DarkSurface)
+            .border(1.dp, DarkGold)
+    ) {
+        // Dock Tabs
         Row(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(30.dp).background(BlackBackground),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("A", color = LightGray)
-            Text("B", color = LightGray)
+            DockTab.values().forEach { tab ->
+                val isSelected = tab == activeTab
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .weight(1f)
+                        .background(if (isSelected) DarkGold else Color.Transparent)
+                        .clickable { onTabSelected(tab) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = tab.name,
+                        color = if (isSelected) BlackBackground else LightGray,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
 
-        // Crossfader Placeholder
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .background(BlackBackground)
-                .border(1.dp, Gold),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("CROSSFADER", color = Gold, fontSize = 10.sp)
+        // Dock Content
+        Box(modifier = Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
+            when (activeTab) {
+                DockTab.FX -> Text("EFFECTS: Echo | Reverb | Flanger | Phaser", color = Gold, fontSize = 12.sp)
+                DockTab.SAMPLER -> Text("SAMPLER PADS: [1] [2] [3] [4]", color = Gold, fontSize = 12.sp)
+                DockTab.VIDEO -> Text("VIDEO MIXER & PREVIEW", color = Gold, fontSize = 12.sp)
+                DockTab.SCRATCH -> Text("SCRATCH SETTINGS & SENSITIVITY", color = Gold, fontSize = 12.sp)
+            }
         }
     }
 }
