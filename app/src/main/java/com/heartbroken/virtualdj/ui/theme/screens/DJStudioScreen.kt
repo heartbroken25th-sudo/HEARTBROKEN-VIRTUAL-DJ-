@@ -31,7 +31,6 @@ fun DJStudioScreen(viewModel: DJViewModel = viewModel()) {
     var activeDockTab by remember { mutableStateOf(DockTab.FX) }
     val context = LocalContext.current
 
-    // File pickers for Deck A and Deck B
     val pickAudioA = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) viewModel.loadTrackA(uri, context)
     }
@@ -44,7 +43,6 @@ fun DJStudioScreen(viewModel: DJViewModel = viewModel()) {
             .fillMaxSize()
             .background(BlackBackground)
     ) {
-        // 1. MASTER WAVEFORM AREA
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -80,7 +78,6 @@ fun DJStudioScreen(viewModel: DJViewModel = viewModel()) {
             }
         }
 
-        // 2. MAIN DECKS AND MIXER
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -91,7 +88,9 @@ fun DJStudioScreen(viewModel: DJViewModel = viewModel()) {
                 deckName = "DECK A",
                 accentColor = Color(0xFF00BFFF),
                 trackName = viewModel.trackAName,
-                onLoadClick = { pickAudioA.launch("audio/*") }
+                isPlaying = viewModel.isPlayingA,
+                onLoadClick = { pickAudioA.launch("audio/*") },
+                onPlayPauseClick = { viewModel.togglePlayA(context) }
             )
             MixerPanel(modifier = Modifier.weight(0.7f))
             DeckPanel(
@@ -99,11 +98,12 @@ fun DJStudioScreen(viewModel: DJViewModel = viewModel()) {
                 deckName = "DECK B",
                 accentColor = Color(0xFFFF4500),
                 trackName = viewModel.trackBName,
-                onLoadClick = { pickAudioB.launch("audio/*") }
+                isPlaying = viewModel.isPlayingB,
+                onLoadClick = { pickAudioB.launch("audio/*") },
+                onPlayPauseClick = { viewModel.togglePlayB(context) }
             )
         }
 
-        // 3. BOTTOM EXPANDABLE DOCK
         BottomDock(
             modifier = Modifier.weight(0.27f),
             activeTab = activeDockTab,
@@ -118,7 +118,9 @@ fun DeckPanel(
     deckName: String, 
     accentColor: Color,
     trackName: String,
-    onLoadClick: () -> Unit
+    isPlaying: Boolean,
+    onLoadClick: () -> Unit,
+    onPlayPauseClick: () -> Unit
 ) {
     Column(
         modifier = modifier
@@ -128,7 +130,6 @@ fun DeckPanel(
             .padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Track Info & Load Button
         Row(
             modifier = Modifier.fillMaxWidth().background(accentColor.copy(alpha = 0.2f)).padding(4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -144,7 +145,6 @@ fun DeckPanel(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            // LOAD Button
             Box(
                 modifier = Modifier
                     .background(accentColor, RoundedCornerShape(4.dp))
@@ -208,9 +208,22 @@ fun DeckPanel(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("CUE", color = LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Box(modifier = Modifier.size(45.dp).background(accentColor, CircleShape), contentAlignment = Alignment.Center) {
-                Text("▶", color = BlackBackground, fontSize = 20.sp)
+            
+            // DYNAMIC PLAY/PAUSE BUTTON
+            Box(
+                modifier = Modifier
+                    .size(45.dp)
+                    .background(accentColor, CircleShape)
+                    .clickable { onPlayPauseClick() }, 
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (isPlaying) "⏸" else "▶", 
+                    color = BlackBackground, 
+                    fontSize = 20.sp
+                )
             }
+            
             Text("SYNC", color = LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
