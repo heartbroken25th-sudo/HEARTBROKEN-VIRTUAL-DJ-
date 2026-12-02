@@ -25,7 +25,6 @@ class DJViewModel : ViewModel() {
     var isPlayingB by mutableStateOf(false)
         private set
 
-    // Initialize Players lazily so we have Context
     private fun getPlayerA(context: Context): ExoPlayer {
         if (playerA == null) {
             playerA = ExoPlayer.Builder(context).build()
