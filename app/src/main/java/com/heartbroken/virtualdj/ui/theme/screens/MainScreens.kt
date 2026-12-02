@@ -52,16 +52,22 @@ fun MainAppScreen() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .weight(1f),
-            contentAlignment = Alignment.Center
+                .weight(1f)
         ) {
-            // Placeholder for the active screen
-            Text(
-                text = "WELCOME TO ${currentScreen.title}",
-                color = Gold,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
+            when (currentScreen) {
+                AppScreen.DJ_MIXER -> DJStudioScreen()
+                else -> {
+                    // Placeholder for other screens
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "WELCOME TO ${currentScreen.title}",
+                            color = Gold,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -80,7 +86,6 @@ fun TopNavigationBar(
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Scrollable list of tabs
         LazyRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -104,7 +109,6 @@ fun TopNavigationBar(
             }
         }
 
-        // Plus Button for loading media
         IconButton(
             onClick = onAddMediaClick,
             modifier = Modifier
