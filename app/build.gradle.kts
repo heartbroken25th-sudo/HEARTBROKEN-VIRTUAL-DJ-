@@ -50,4 +50,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    
+    // ExoPlayer for professional audio playback
+    implementation("androidx.media3:media3-exoplayer:1.2.1")
 }
