@@ -51,6 +51,10 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     
+    // Missing dependencies added here:
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    
     // ExoPlayer for professional audio playback
     implementation("androidx.media3:media3-exoplayer:1.2.1")
 }
